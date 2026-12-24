@@ -10,4 +10,3 @@ says 'replace one' gh release upload "v$VERSION" one.txt --clobber
 says 'what is there' gh api "repos/{owner}/{repo}/releases/$id" --jq '{draft, target_commitish, body, assets: [.assets[] | .name + " " + .digest]}'
 sha256sum one.txt three.txt
 says 'change the text of it' gh api -X PATCH "repos/{owner}/{repo}/releases/$id" -f body='Changed by the workflow' --jq .body
-says 'publish it, dry: only on a second one' true

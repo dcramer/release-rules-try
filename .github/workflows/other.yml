@@ -1,0 +1,7 @@
+name: Other
+on: workflow_dispatch
+jobs:
+  nothing:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 1

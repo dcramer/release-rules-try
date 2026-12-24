@@ -1,0 +1,40 @@
+name: Offer
+run-name: Offer ${{ inputs.tag || github.ref_name }} by ${{ github.event_name }}
+on:
+  release: { types: [published] }
+  workflow_dispatch:
+    inputs:
+      tag: { type: string, required: true }
+permissions:
+  contents: read
+jobs:
+  from-main:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          echo "ref $GITHUB_REF sha $GITHUB_SHA"
+          gh workflow run offer.yml --ref main -f tag="$GITHUB_REF_NAME"
+  keys-at-a-tag:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    environment: { name: keys, deployment: false }
+    steps:
+      - env: { KEY: '${{ secrets.TRY_KEY }}' }
+        run: '[ -n "$KEY" ] && echo "a tag got the key" || echo "a tag got no key"'
+  offer:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    concurrency: offer
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: sh steps/offer.sh

@@ -9,7 +9,7 @@ jobs:
   sign:
     runs-on: ubuntu-24.04
     steps:
-        run: |
+      - run: |
           mkdir out; echo "one of ${{ inputs.version }} $GITHUB_REF" > out/one.txt; echo "two of ${{ inputs.version }} $GITHUB_REF" > out/two.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: signed, path: out/ }
